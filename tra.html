@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Task Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+            background: rgba(102, 126, 234, 0.1);
+            border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 15px;
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            min-width: 100px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .timer-section {
+            padding: 30px;
+            border-bottom: 1px solid #eee;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .timer-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .timer-display {
+            text-align: center;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            min-width: 200px;
+        }
+
+        .timer-time {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer-label {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .timer-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .start-btn {
+            background: #2ed573;
+            color: white;
+        }
+
+        .start-btn:hover {
+            background: #26d065;
+        }
+
+        .pause-btn {
+            background: #ffa502;
+            color: white;
+        }
+
+        .pause-btn:hover {
+            background: #ff9500;
+        }
+
+        .reset-btn {
+            background: #ff4757;
+            color: white;
+        }
+
+        .reset-btn:hover {
+            background: #ff3838;
+        }
+
+        .timer-presets {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .preset-btn {
+            padding: 8px 15px;
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+
+        .preset-btn:hover, .preset-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .reminder-settings {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            min-width: 250px;
+        }
+
+        .reminder-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 25px;
+            background: #ccc;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: #667eea;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 21px;
+            height: 21px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(25px);
+        }
+
+        .reminder-interval {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .reminder-interval select {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: all 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification .close-btn {
+            float: right;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .add-task-section {
+            padding: 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .task-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .add-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .tasks-section {
+            padding: 30px;
+        }
+
+        .filter-section {
+            margin-bottom: 25px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .task-item {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .task-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .task-item.completed {
+            opacity: 0.7;
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .task-item.high { border-left-color: #ff4757; }
+        .task-item.medium { border-left-color: #ffa502; }
+        .task-item.low { border-left-color: #2ed573; }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .task-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .task-title.completed {
+            text-decoration: line-through;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .task-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .complete-btn {
+            background: #2ed573;
+            color: white;
+        }
+
+        .complete-btn:hover {
+            background: #26d065;
+        }
+
+        .delete-btn {
+            background: #ff4757;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #ff3838;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .priority-badge {
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .priority-high { background: #ff4757; color: white; }
+        .priority-medium { background: #ffa502; color: white; }
+        .priority-low { background: #2ed573; color: white; }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .task-form {
+                flex-direction: column;
+            }
+            
+            .form-group {
+                min-width: 100%;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .filter-section {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Study Tracker</h1>
+            <p>Organize your tasks and boost your productivity</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalTasks">0</div>
+                <div class="stat-label">Total Tasks</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="completedTasks">0</div>
+                <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pendingTasks">0</div>
+                <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="progressPercent">0%</div>
+                <div class="stat-label">Progress</div>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+
+        <div class="timer-section">
+            <div class="timer-container">
+                <div class="timer-display">
+                    <div class="timer-time" id="timerDisplay">25:00</div>
+                    <div class="timer-label" id="timerLabel">Focus Timer</div>
+                    <div class="timer-controls">
+                        <button class="timer-btn start-btn" id="startBtn" onclick="tracker.startTimer()">▶ Start</button>
+                        <button class="timer-btn pause-btn" id="pauseBtn" onclick="tracker.pauseTimer()" style="display:none;">⏸ Pause</button>
+                        <button class="timer-btn reset-btn" onclick="tracker.resetTimer()">🔄 Reset</button>
+                    </div>
+                    <div class="timer-presets" style="margin-top: 15px;">
+                        <button class="preset-btn active" onclick="tracker.setTimer(25)">25min</button>
+                        <button class="preset-btn" onclick="tracker.setTimer(15)">15min</button>
+                        <button class="preset-btn" onclick="tracker.setTimer(45)">45min</button>
+                        <button class="preset-btn" onclick="tracker.setTimer(60)">1hr</button>
+                    </div>
+                </div>
+
+                <div class="reminder-settings">
+                    <h3 style="margin-bottom: 15px; color: #333;">Task Reminders</h3>
+                    <div class="reminder-toggle">
+                        <div class="toggle-switch" id="reminderToggle" onclick="tracker.toggleReminders()">
+                            <div class="toggle-slider"></div>
+                        </div>
+                        <label>Enable Reminders</label>
+                    </div>
+                    <div class="reminder-interval">
+                        <label>Remind every:</label>
+                        <select id="reminderInterval" onchange="tracker.updateReminderInterval()">
+                            <option value="5">5 minutes</option>
+                            <option value="10">10 minutes</option>
+                            <option value="15" selected>15 minutes</option>
+                            <option value="30">30 minutes</option>
+                            <option value="60">1 hour</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="add-task-section">
+            <form class="task-form" id="taskForm">
+                <div class="form-group">
+                    <label for="taskTitle">Task Title</label>
+                    <input type="text" id="taskTitle" placeholder="Enter your study task..." required>
+                </div>
+                <div class="form-group">
+                    <label for="taskSubject">Subject</label>
+                    <input type="text" id="taskSubject" placeholder="e.g., Mathematics, Physics...">
+                </div>
+                <div class="form-group">
+                    <label for="taskPriority">Priority</label>
+                    <select id="taskPriority">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="taskDueDate">Due Date</label>
+                    <input type="date" id="taskDueDate">
+                </div>
+                <button type="submit" class="add-btn">Add Task</button>
+            </form>
+        </div>
+
+        <div class="tasks-section">
+            <div class="filter-section">
+                <button class="filter-btn active" data-filter="all">All Tasks</button>
+                <button class="filter-btn" data-filter="pending">Pending</button>
+                <button class="filter-btn" data-filter="completed">Completed</button>
+                <button class="filter-btn" data-filter="high">High Priority</button>
+            </div>
+
+            <div class="task-list" id="taskList">
+                <div class="empty-state">
+                    <div style="font-size: 4rem; margin-bottom: 20px;">📝</div>
+                    <h3>No tasks yet!</h3>
+                    <p>Add your first study task to get started.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        <button class="close-btn" onclick="tracker.closeNotification()">×</button>
+        <div id="notificationText"></div>
+    </div>
+
+    <script>
+        class StudyTracker {
+            constructor() {
+                this.tasks = [];
+                this.currentFilter = 'all';
+                
+                // Timer properties
+                this.timerDuration = 25 * 60; // 25 minutes in seconds
+                this.timerRemaining = this.timerDuration;
+                this.timerInterval = null;
+                this.isTimerRunning = false;
+                
+                // Reminder properties
+                this.remindersEnabled = false;
+                this.reminderInterval = 15; // minutes
+                this.reminderTimer = null;
+                
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.updateStats();
+                this.renderTasks();
+                this.updateTimerDisplay();
+            }
+
+            bindEvents() {
+                document.getElementById('taskForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addTask();
+                });
+
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        this.setFilter(e.target.dataset.filter);
+                    });
+                });
+            }
+
+            addTask() {
+                const title = document.getElementById('taskTitle').value.trim();
+                const subject = document.getElementById('taskSubject').value.trim();
+                const priority = document.getElementById('taskPriority').value;
+                const dueDate = document.getElementById('taskDueDate').value;
+
+                if (!title) {
+                    alert('Please enter a task title!');
+                    return;
+                }
+
+                const task = {
+                    id: Date.now(),
+                    title,
+                    subject: subject || 'General',
+                    priority,
+                    dueDate,
+                    completed: false,
+                    createdAt: new Date().toISOString()
+                };
+
+                this.tasks.unshift(task);
+                console.log('Task added:', task);
+                console.log('All tasks:', this.tasks);
+                this.updateStats();
+                this.renderTasks();
+                this.clearForm();
+            }
+
+            toggleTask(id) {
+                const task = this.tasks.find(t => t.id === id);
+                if (task) {
+                    task.completed = !task.completed;
+                    this.updateStats();
+                    this.renderTasks();
+                }
+            }
+
+            deleteTask(id) {
+                this.tasks = this.tasks.filter(t => t.id !== id);
+                this.updateStats();
+                this.renderTasks();
+            }
+
+            setFilter(filter) {
+                this.currentFilter = filter;
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.filter === filter);
+                });
+                this.renderTasks();
+            }
+
+            getFilteredTasks() {
+                switch (this.currentFilter) {
+                    case 'pending':
+                        return this.tasks.filter(t => !t.completed);
+                    case 'completed':
+                        return this.tasks.filter(t => t.completed);
+                    case 'high':
+                        return this.tasks.filter(t => t.priority === 'high');
+                    default:
+                        return this.tasks;
+                }
+            }
+
+            renderTasks() {
+                const taskList = document.getElementById('taskList');
+                const filteredTasks = this.getFilteredTasks();
+
+                if (filteredTasks.length === 0) {
+                    taskList.innerHTML = `
+                        <div class="empty-state">
+                            <div style="font-size: 4rem; margin-bottom: 20px;">
+                                ${this.currentFilter === 'completed' ? '🎉' : '📝'}
+                            </div>
+                            <h3>${this.getEmptyMessage()}</h3>
+                            <p>${this.getEmptySubMessage()}</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                taskList.innerHTML = filteredTasks.map(task => `
+                    <div class="task-item ${task.completed ? 'completed' : ''} ${task.priority}">
+                        <div class="task-header">
+                            <div class="task-title ${task.completed ? 'completed' : ''}">${task.title}</div>
+                            <div class="task-actions">
+                                <button class="task-btn complete-btn" onclick="tracker.toggleTask(${task.id})">
+                                    ${task.completed ? '↩️ Undo' : '✅ Complete'}
+                                </button>
+                                <button class="task-btn delete-btn" onclick="tracker.deleteTask(${task.id})">
+                                    🗑️ Delete
+                                </button>
+                            </div>
+                        </div>
+                        <div class="task-meta">
+                            <span>📚 ${task.subject}</span>
+                            <span class="priority-badge priority-${task.priority}">${task.priority}</span>
+                            ${task.dueDate ? `<span>📅 Due: ${new Date(task.dueDate).toLocaleDateString()}</span>` : ''}
+                            <span>⏰ Added: ${new Date(task.createdAt).toLocaleDateString()}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            getEmptyMessage() {
+                switch (this.currentFilter) {
+                    case 'pending': return 'No pending tasks!';
+                    case 'completed': return 'No completed tasks yet!';
+                    case 'high': return 'No high priority tasks!';
+                    default: return 'No tasks yet!';
+                }
+            }
+
+            getEmptySubMessage() {
+                switch (this.currentFilter) {
+                    case 'pending': return 'Great job! All tasks are completed.';
+                    case 'completed': return 'Complete some tasks to see them here.';
+                    case 'high': return 'No urgent tasks at the moment.';
+                    default: return 'Add your first study task to get started.';
+                }
+            }
+
+            updateStats() {
+                const total = this.tasks.length;
+                const completed = this.tasks.filter(t => t.completed).length;
+                const pending = total - completed;
+                const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+                document.getElementById('totalTasks').textContent = total;
+                document.getElementById('completedTasks').textContent = completed;
+                document.getElementById('pendingTasks').textContent = pending;
+                document.getElementById('progressPercent').textContent = `${progress}%`;
+                document.getElementById('progressFill').style.width = `${progress}%`;
+            }
+
+            clearForm() {
+                document.getElementById('taskTitle').value = '';
+                document.getElementById('taskSubject').value = '';
+                document.getElementById('taskPriority').value = 'medium';
+                document.getElementById('taskDueDate').value = '';
+            }
+
+            // Timer Methods
+            startTimer() {
+                if (!this.isTimerRunning) {
+                    this.isTimerRunning = true;
+                    const startBtn = document.getElementById('startBtn');
+                    const pauseBtn = document.getElementById('pauseBtn');
+                    
+                    if (startBtn) startBtn.style.display = 'none';
+                    if (pauseBtn) pauseBtn.style.display = 'inline-block';
+                    
+                    this.timerInterval = setInterval(() => {
+                        this.timerRemaining--;
+                        this.updateTimerDisplay();
+                        
+                        if (this.timerRemaining <= 0) {
+                            this.timerComplete();
+                        }
+                    }, 1000);
+                }
+            }
+
+            pauseTimer() {
+                if (this.isTimerRunning) {
+                    this.isTimerRunning = false;
+                    if (this.timerInterval) {
+                        clearInterval(this.timerInterval);
+                    }
+                    const startBtn = document.getElementById('startBtn');
+                    const pauseBtn = document.getElementById('pauseBtn');
+                    
+                    if (startBtn) startBtn.style.display = 'inline-block';
+                    if (pauseBtn) pauseBtn.style.display = 'none';
+                }
+            }
+
+            resetTimer() {
+                this.pauseTimer();
+                this.timerRemaining = this.timerDuration;
+                this.updateTimerDisplay();
+            }
+
+            setTimer(minutes) {
+                this.pauseTimer();
+                this.timerDuration = minutes * 60;
+                this.timerRemaining = this.timerDuration;
+                this.updateTimerDisplay();
+                
+                // Update active preset button
+                document.querySelectorAll('.preset-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                if (event && event.target) {
+                    event.target.classList.add('active');
+                }
+            }
+
+            updateTimerDisplay() {
+                const minutes = Math.floor(this.timerRemaining / 60);
+                const seconds = this.timerRemaining % 60;
+                const display = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                const timerDisplay = document.getElementById('timerDisplay');
+                if (timerDisplay) {
+                    timerDisplay.textContent = display;
+                }
+                
+                // Update page title with timer
+                if (this.isTimerRunning) {
+                    document.title = `${display} - Study Tracker`;
+                } else {
+                    document.title = 'Study Task Tracker';
+                }
+            }
+
+            timerComplete() {
+                this.pauseTimer();
+                this.showNotification('🎉 Time\'s up! Great job on your focus session!');
+                this.timerRemaining = this.timerDuration;
+                this.updateTimerDisplay();
+            }
+
+            // Reminder Methods
+            toggleReminders() {
+                this.remindersEnabled = !this.remindersEnabled;
+                const toggle = document.getElementById('reminderToggle');
+                
+                if (toggle) {
+                    if (this.remindersEnabled) {
+                        toggle.classList.add('active');
+                    } else {
+                        toggle.classList.remove('active');
+                    }
+                }
+                
+                if (this.remindersEnabled) {
+                    this.startReminderSystem();
+                    this.showNotification('📝 Task reminders enabled!');
+                } else {
+                    this.stopReminderSystem();
+                    this.showNotification('🔕 Task reminders disabled');
+                }
+            }
+
+            updateReminderInterval() {
+                const intervalSelect = document.getElementById('reminderInterval');
+                if (intervalSelect) {
+                    this.reminderInterval = parseInt(intervalSelect.value);
+                    if (this.remindersEnabled) {
+                        this.startReminderSystem(); // Restart with new interval
+                    }
+                }
+            }
+
+            startReminderSystem() {
+                if (this.reminderTimer) {
+                    clearInterval(this.reminderTimer);
+                }
+                
+                if (this.remindersEnabled) {
+                    this.reminderTimer = setInterval(() => {
+                        this.checkForTaskReminders();
+                    }, this.reminderInterval * 60 * 1000); // Convert minutes to milliseconds
+                }
+            }
+
+            stopReminderSystem() {
+                if (this.reminderTimer) {
+                    clearInterval(this.reminderTimer);
+                    this.reminderTimer = null;
+                }
+            }
+
+            checkForTaskReminders() {
+                const pendingTasks = this.tasks.filter(t => !t.completed);
+                
+                if (pendingTasks.length === 0) {
+                    this.showNotification('🎉 All tasks completed! You\'re doing great!');
+                    return;
+                }
+
+                // Check for overdue tasks
+                const now = new Date();
+                const overdueTasks = pendingTasks.filter(task => {
+                    if (!task.dueDate) return false;
+                    return new Date(task.dueDate) < now;
+                });
+
+                if (overdueTasks.length > 0) {
+                    this.showNotification(`⚠️ You have ${overdueTasks.length} overdue task(s)! Time to catch up!`);
+                    return;
+                }
+
+                // Check for tasks due today
+                const today = now.toISOString().split('T')[0];
+                const todayTasks = pendingTasks.filter(task => task.dueDate === today);
+
+                if (todayTasks.length > 0) {
+                    this.showNotification(`📅 ${todayTasks.length} task(s) due today! Keep going!`);
+                    return;
+                }
+
+                // General reminder for pending tasks
+                const highPriorityTasks = pendingTasks.filter(t => t.priority === 'high').length;
+                if (highPriorityTasks > 0) {
+                    this.showNotification(`🔥 ${highPriorityTasks} high priority task(s) waiting! Stay focused!`);
+                } else {
+                    this.showNotification(`📚 ${pendingTasks.length} task(s) pending. You've got this!`);
+                }
+            }
+
+            showNotification(message) {
+                const notification = document.getElementById('notification');
+                const notificationText = document.getElementById('notificationText');
+                
+                if (notification && notificationText) {
+                    notificationText.textContent = message;
+                    notification.classList.add('show');
+                    
+                    // Auto-hide after 5 seconds
+                    setTimeout(() => {
+                        this.closeNotification();
+                    }, 5000);
+                }
+            }
+
+            closeNotification() {
+                const notification = document.getElementById('notification');
+                if (notification) {
+                    notification.classList.remove('show');
+                }
+            }
+        }
+
+        const tracker = new StudyTracker();
+    </script>
+</body>
+</html>
